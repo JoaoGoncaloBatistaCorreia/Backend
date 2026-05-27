@@ -1,0 +1,225 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Twitter/X Clone",
+    "description": "Backend"
+  },
+  "servers": [
+    { "url": "http://localhost:3000" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/auth/signup": {
+      "post": {
+        "summary": "Registar utilizador",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "arroba": "@novo",
+                "nome": "Novo Utilizador",
+                "datanasc": "2002-01-01",
+                "email": "novo@email.com",
+                "password": "123456",
+                "phone": 912345678,
+                "bio": "Olá X"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Utilizador registado" },
+          "400": { "description": "Dados inválidos" },
+          "409": { "description": "Email ou arroba já existente" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Login de utilizador",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "examples": {
+                "admin": {
+                  "value": { "username": "@admin", "password": "admin1" }
+                },
+                "email": {
+                  "value": { "email": "admin@gmail.com", "password": "admin1" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token JWT devolvido" },
+          "401": { "description": "Credenciais inválidas" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Logout lógico do utilizador",
+        "responses": { "200": { "description": "Logout efetuado" } }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "Listar utilizadores",
+        "responses": { "200": { "description": "Lista de utilizadores" } }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "summary": "Obter perfil autenticado",
+        "responses": { "200": { "description": "Perfil do utilizador" } }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "summary": "Ver perfil de um utilizador",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Perfil do utilizador" }, "404": { "description": "Não encontrado" } }
+      },
+      "patch": {
+        "summary": "Editar utilizador",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Utilizador atualizado" }, "403": { "description": "Sem permissão" } }
+      },
+      "delete": {
+        "summary": "Eliminar utilizador",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Utilizador eliminado" } }
+      }
+    },
+    "/users/{id}/follow": {
+      "post": {
+        "summary": "Seguir utilizador",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "Utilizador seguido" } }
+      },
+      "delete": {
+        "summary": "Deixar de seguir utilizador",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Utilizador removido dos seguidos" } }
+      }
+    },
+    "/feed": {
+      "get": {
+        "summary": "Feed com tweets dos utilizadores seguidos",
+        "responses": { "200": { "description": "Feed cronológico inverso" } }
+      }
+    },
+    "/tweets": {
+      "get": {
+        "summary": "Listar tweets",
+        "responses": { "200": { "description": "Lista de tweets" } }
+      },
+      "post": {
+        "summary": "Criar tweet, opcionalmente com imagem",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conteudo": { "type": "string", "maxLength": 280 },
+                  "imagem": { "type": "string", "format": "binary" }
+                },
+                "required": ["conteudo"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Tweet criado" } }
+      }
+    },
+    "/tweets/{id}": {
+      "get": {
+        "summary": "Ver tweet específico",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Tweet" }, "404": { "description": "Não encontrado" } }
+      },
+      "patch": {
+        "summary": "Editar tweet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Tweet atualizado" } }
+      },
+      "delete": {
+        "summary": "Eliminar tweet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Tweet eliminado" } }
+      }
+    },
+    "/tweets/{id}/image": {
+      "post": {
+        "summary": "Adicionar imagem a um tweet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": { "imagem": { "type": "string", "format": "binary" } },
+                "required": ["imagem"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Imagem adicionada" } }
+      }
+    },
+    "/tweets/{id}/like": {
+      "post": {
+        "summary": "Gostar de tweet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "Like adicionado" } }
+      },
+      "delete": {
+        "summary": "Remover gosto de tweet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Like removido" } }
+      }
+    },
+    "/tweets/{id}/comments": {
+      "get": {
+        "summary": "Listar comentários de um tweet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Comentários" } }
+      },
+      "post": {
+        "summary": "Comentar tweet usando a tabela utilizadorcomentario",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": { "application/json": { "example": { "conteudo": "Comentário de teste" } } }
+        },
+        "responses": { "201": { "description": "Comentário criado" } }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "summary": "Backoffice - listar utilizadores",
+        "responses": { "200": { "description": "Utilizadores" }, "403": { "description": "Reservado a admin" } }
+      }
+    },
+    "/admin/tweets": {
+      "get": {
+        "summary": "Backoffice - listar tweets",
+        "responses": { "200": { "description": "Tweets" }, "403": { "description": "Reservado a admin" } }
+      }
+    }
+  }
+}
