@@ -44,6 +44,17 @@ FOREIGN KEY (utilizador_id) REFERENCES utilizador(utilizador_id),
 FOREIGN KEY (tweet_id) REFERENCES utilizadortweet(tweet_id)
 );
 
+CREATE TABLE utilizadorcomentario (
+    comentario_id INT NOT NULL AUTO_INCREMENT,
+    utilizador_id INT NOT NULL,
+    tweet_id INT NOT NULL,
+    conteudo VARCHAR(280) NOT NULL,
+    created_at /*DATETIME*/ TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (comentario_id),
+    FOREIGN KEY (utilizador_id) REFERENCES utilizador(utilizador_id) ON DELETE CASCADE,
+	FOREIGN KEY (tweet_id) REFERENCES utilizadortweet(tweet_id) ON DELETE CASCADE
+);
+
 -- adicionei este campo após já ter criado a tabela, pois não me lembrei na hora
 ALTER TABLE utilizador 
 ADD COLUMN is_admin BOOLEAN NOT NULL AFTER pass; -- para nao ficar no fundo
